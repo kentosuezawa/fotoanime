@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AniWalk AI - Manual Candidate Selection</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600&display=swap");
+
+      :root {
+        color-scheme: light;
+        --bg: #f5f1eb;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --accent: #f97316;
+        --accent-2: #38bdf8;
+        --card: #ffffff;
+        --line: rgba(15, 23, 42, 0.12);
+        --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        --font-body: "Space Grotesk", sans-serif;
+        --font-display: "Fraunces", serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 48px 32px 64px;
+        font-family: var(--font-body);
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top right, rgba(56, 189, 248, 0.15), transparent 50%),
+          radial-gradient(circle at 20% 80%, rgba(249, 115, 22, 0.16), transparent 55%),
+          linear-gradient(135deg, #f6f3ef 0%, #f3f7ff 55%, #fdf4ea 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+      }
+      body::before,
+      body::after {
+        content: "";
+        position: absolute;
+        border-radius: 999px;
+        opacity: 0.6;
+        z-index: 0;
+      }
+      body::before {
+        width: 260px;
+        height: 260px;
+        background: rgba(249, 115, 22, 0.25);
+        top: -80px;
+        right: -90px;
+      }
+      body::after {
+        width: 360px;
+        height: 360px;
+        background: rgba(56, 189, 248, 0.18);
+        bottom: -150px;
+        left: -140px;
+      }
+      .app {
+        position: relative;
+        z-index: 1;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      .hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.3em;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-family: var(--font-display);
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 0;
+        max-width: 540px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .hero-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      .lang-box label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      select {
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        background: #fff;
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) 2fr;
+        gap: 24px;
+      }
+      .panel {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        position: relative;
+        overflow: hidden;
+        animation: floatIn 0.6s ease both;
+      }
+      .panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        pointer-events: none;
+      }
+      .panel h2,
+      .panel h3 {
+        font-family: var(--font-display);
+        margin: 0 0 12px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      input[type="text"],
+      input[type="number"],
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d7dde5;
+        font-size: 14px;
+        background: #f8fafc;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      input[type="text"]:focus,
+      input[type="number"]:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      button {
+        margin-top: 16px;
+        background: linear-gradient(135deg, #f97316, #fb7185);
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: 0 12px 24px rgba(249, 115, 22, 0.3);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 30px rgba(249, 115, 22, 0.35);
+      }
+      button:disabled {
+        background: #cbd5f5;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.05);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .candidate {
+        border: 1px solid #e6e1d8;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #fff9f3;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .candidate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      }
+      .candidate strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .button-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .ghost {
+        background: #fff;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      }
+      .preview {
+        width: 100%;
+        max-height: 240px;
+        object-fit: contain;
+        border: 1px dashed #f0c9a5;
+        border-radius: 14px;
+        background: #fff7ef;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 12px;
+      }
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (max-width: 980px) {
+        body {
+          padding: 32px 18px 48px;
+        }
+        .hero {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .hero-actions {
+          align-items: flex-start;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow" data-i18n="eyebrow">Scene Scout</p>
+          <h1 data-i18n="title">AniWalk AI - Manual Candidate Selection</h1>
+          <p class="subtitle" data-i18n="subtitle">
+            Upload a photo, compare candidates, and refine the match with Annict.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <div class="lang-box">
+            <label for="lang" data-i18n="languageLabel">Language</label>
+            <select id="lang">
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="panel panel-input">
+        <div class="row">
+          <div>
+            <label data-i18n="latitude">Latitude</label>
+            <input id="lat" type="number" step="0.000001" value="35.0" />
+          </div>
+          <div>
+            <label data-i18n="longitude">Longitude</label>
+            <input id="lon" type="number" step="0.000001" value="139.0" />
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="locate" type="button" class="ghost" data-i18n="locationButton">
+            Use current location
+          </button>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <div>
+            <label data-i18n="heading">Heading (optional)</label>
+            <input
+              id="heading"
+              type="number"
+              step="0.1"
+              placeholder="e.g. 90"
+              data-i18n-placeholder="headingPlaceholder"
+            />
+          </div>
+          <div>
+            <label data-i18n="mimeType">MIME Type</label>
+            <input id="mime" type="text" value="image/jpeg" />
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label data-i18n="nearbyPlaces">Nearby Places (comma separated)</label>
+          <textarea
+            id="places"
+            placeholder="Station, Park, Shrine"
+            data-i18n-placeholder="nearbyPlacesPlaceholder"
+          ></textarea>
+        </div>
+        <div style="margin-top: 12px;">
+          <label data-i18n="image">Image</label>
+          <input id="image" type="file" accept="image/*" />
+        </div>
+        <div style="margin-top: 12px;">
+          <img id="preview" class="preview" alt="preview" />
+        </div>
+        <button id="submit" data-i18n="analyzeButton">Analyze</button>
+        <div class="status" id="status" data-i18n="statusIdle">Idle.</div>
+        </div>
+        <div class="panel panel-output">
+        <h2 style="margin-top:0;" data-i18n="candidatesTitle">Candidates</h2>
+        <div id="candidates"></div>
+        <h3 data-i18n="selectedTitle">Selected Candidate</h3>
+        <div id="selected"></div>
+        <h3 data-i18n="annictTitle">Annict Lookup</h3>
+        <div id="annict"></div>
+      </div>
+    </div>
+    </div>
+    <script>
+      const translations = {
+        en: {
+          eyebrow: "Scene Scout",
+          title: "AniWalk AI - Manual Candidate Selection",
+          subtitle: "Upload a photo, compare candidates, and refine the match with Annict.",
+          languageLabel: "Language",
+          latitude: "Latitude",
+          longitude: "Longitude",
+          heading: "Heading (optional)",
+          headingPlaceholder: "e.g. 90",
+          mimeType: "MIME Type",
+          nearbyPlaces: "Nearby Places (comma separated)",
+          nearbyPlacesPlaceholder: "Station, Park, Shrine",
+          image: "Image",
+          analyzeButton: "Analyze",
+          statusIdle: "Idle.",
+          statusNoImage: "Please select an image.",
+          statusCalling: "Calling /identify_enrich ...",
+          statusDone: "Done.",
+          statusError: "Error: ",
+          candidatesTitle: "Candidates",
+          selectedTitle: "Selected Candidate",
+          annictTitle: "Annict Lookup",
+          noCandidateSelected: "No candidate selected.",
+          noCandidates: "No candidates.",
+          annictNoTitle: "No anime title to lookup.",
+          annictLoading: "Looking up Annict...",
+          exifFound: "EXIF location detected.",
+          exifNotFound: "No EXIF location found.",
+          animeLabel: "Anime",
+          episodeLabel: "Episode",
+          confidenceLabel: "Confidence",
+          unknown: "UNKNOWN",
+          na: "n/a",
+          locationButton: "Use current location",
+          locationRequest: "Requesting current location...",
+          locationSuccess: "Current location updated.",
+          locationDenied: "Location permission denied.",
+          locationUnavailable: "Location unavailable.",
+          locationTimeout: "Location request timed out.",
+          locationError: "Location error.",
+        },
+        ja: {
+          eyebrow: "シーンスカウト",
+          title: "AniWalk AI - 候補の手動選択",
+          subtitle: "写真をアップロードし、候補を比較して、Annictで作品情報を補強します。",
+          languageLabel: "言語",
+          latitude: "緯度",
+          longitude: "経度",
+          heading: "方位（任意）",
+          headingPlaceholder: "例: 90",
+          mimeType: "MIMEタイプ",
+          nearbyPlaces: "周辺スポット（カンマ区切り）",
+          nearbyPlacesPlaceholder: "駅, 公園, 神社",
+          image: "画像",
+          analyzeButton: "解析する",
+          statusIdle: "待機中。",
+          statusNoImage: "画像を選択してください。",
+          statusCalling: "解析中… /identify_enrich を呼び出しています",
+          statusDone: "完了。",
+          statusError: "エラー: ",
+          candidatesTitle: "候補",
+          selectedTitle: "選択中の候補",
+          annictTitle: "Annict 参照",
+          noCandidateSelected: "候補が選択されていません。",
+          noCandidates: "候補がありません。",
+          annictNoTitle: "作品名がないため Annict を参照できません。",
+          annictLoading: "Annict を参照中…",
+          exifFound: "EXIF 位置情報を検出しました。",
+          exifNotFound: "EXIF の位置情報が見つかりませんでした。",
+          animeLabel: "作品",
+          episodeLabel: "エピソード",
+          confidenceLabel: "信頼度",
+          unknown: "不明",
+          na: "なし",
+          locationButton: "現在地を取得",
+          locationRequest: "現在地を取得しています…",
+          locationSuccess: "現在地を反映しました。",
+          locationDenied: "位置情報の許可が拒否されました。",
+          locationUnavailable: "位置情報を取得できません。",
+          locationTimeout: "位置情報の取得がタイムアウトしました。",
+          locationError: "位置情報の取得でエラーが発生しました。",
+        },
+      };
+
+      const langSelect = document.getElementById("lang");
+      let currentLang = navigator.language?.startsWith("ja") ? "ja" : "en";
+
+      function t(key) {
+        return translations[currentLang]?.[key] || translations.en[key] || key;
+      }
+
+      function applyTranslations() {
+        document.documentElement.lang = currentLang;
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          node.textContent = t(key);
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+          const key = node.getAttribute("data-i18n-placeholder");
+          node.setAttribute("placeholder", t(key));
+        });
+      }
+
+      langSelect.value = currentLang;
+      langSelect.addEventListener("change", () => {
+        currentLang = langSelect.value;
+        applyTranslations();
+      });
+
+      const imageInput = document.getElementById("image");
+      const preview = document.getElementById("preview");
+      const statusEl = document.getElementById("status");
+      const submitBtn = document.getElementById("submit");
+      const locateBtn = document.getElementById("locate");
+      const candidatesEl = document.getElementById("candidates");
+      const selectedEl = document.getElementById("selected");
+      const annictEl = document.getElementById("annict");
+      let imageData = "";
+      let lastCandidates = [];
+
+      function setStatus(text) {
+        statusEl.textContent = text;
+      }
+
+      function requestLocation() {
+        if (!navigator.geolocation) {
+          setStatus(t("locationUnavailable"));
+          return;
+        }
+        setStatus(t("locationRequest"));
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const coords = pos.coords || {};
+            if (coords.latitude !== undefined && coords.longitude !== undefined) {
+              document.getElementById("lat").value = Number(coords.latitude).toFixed(6);
+              document.getElementById("lon").value = Number(coords.longitude).toFixed(6);
+            }
+            if (coords.heading !== null && coords.heading !== undefined && !isNaN(coords.heading)) {
+              document.getElementById("heading").value = Number(coords.heading).toFixed(1);
+            }
+            setStatus(t("locationSuccess"));
+          },
+          (err) => {
+            if (err && err.code === 1) {
+              setStatus(t("locationDenied"));
+              return;
+            }
+            if (err && err.code === 2) {
+              setStatus(t("locationUnavailable"));
+              return;
+            }
+            if (err && err.code === 3) {
+              setStatus(t("locationTimeout"));
+              return;
+            }
+            setStatus(t("locationError"));
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+        );
+      }
+
+      function renderSelected(candidate) {
+        if (!candidate) {
+          selectedEl.innerHTML = `<div class="status">${t("noCandidateSelected")}</div>`;
+          annictEl.innerHTML = "";
+          return;
+        }
+        selectedEl.innerHTML = `
+          <div class="candidate">
+            <strong>${candidate.place_name || t("unknown")}</strong>
+            <div>${t("animeLabel")}: ${candidate.anime_title || t("unknown")}</div>
+            <div>${t("episodeLabel")}: ${candidate.episode || t("unknown")}</div>
+            <div>${t("confidenceLabel")}: ${candidate.confidence ?? t("na")}</div>
+          </div>
+        `;
+        if (candidate.anime_title) {
+          annictLookup(candidate.anime_title);
+        } else {
+          annictEl.innerHTML = `<div class="status">${t("annictNoTitle")}</div>`;
+        }
+      }
+
+      async function annictLookup(title) {
+        annictEl.innerHTML = `<div class="status">${t("annictLoading")}</div>`;
+        try {
+          const resp = await fetch("/annict_lookup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title }),
+          });
+          const data = await resp.json();
+          if (data.annict_error) {
+            annictEl.innerHTML = `<div class="status">${data.annict_error}</div>`;
+            return;
+          }
+          annictEl.innerHTML = `<pre>${JSON.stringify(data.annict_work, null, 2)}</pre>`;
+        } catch (err) {
+          annictEl.innerHTML = `<div class="status">${err}</div>`;
+        }
+      }
+
+      function renderCandidates(candidates, selectedIndex) {
+        candidatesEl.innerHTML = "";
+        if (!candidates || candidates.length === 0) {
+          candidatesEl.innerHTML = `<div class="status">${t("noCandidates")}</div>`;
+          return;
+        }
+        candidates.forEach((cand, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "candidate";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "candidate";
+          radio.value = idx;
+          if (idx === selectedIndex) {
+            radio.checked = true;
+          }
+          radio.addEventListener("change", () => {
+            renderSelected(lastCandidates[idx]);
+          });
+          const label = document.createElement("label");
+          label.style.marginLeft = "8px";
+          label.textContent = `${cand.place_name || t("unknown")} | ${
+            cand.anime_title || t("unknown")
+          } | ${cand.episode || t("unknown")} | ${t("confidenceLabel")}=${
+            cand.confidence ?? t("na")
+          }`;
+          wrapper.appendChild(radio);
+          wrapper.appendChild(label);
+          candidatesEl.appendChild(wrapper);
+        });
+      }
+
+      submitBtn.addEventListener("click", async () => {
+        if (!imageData) {
+          setStatus(t("statusNoImage"));
+          return;
+        }
+        setStatus(t("statusCalling"));
+        submitBtn.disabled = true;
+        candidatesEl.innerHTML = "";
+        selectedEl.innerHTML = "";
+        annictEl.innerHTML = "";
+
+        const payload = {
+          latitude: Number(document.getElementById("lat").value),
+          longitude: Number(document.getElementById("lon").value),
+          heading: document.getElementById("heading").value
+            ? Number(document.getElementById("heading").value)
+            : null,
+          image_base64: imageData,
+          mime_type: document.getElementById("mime").value || "image/jpeg",
+          nearby_places: document.getElementById("places").value
+            .split(",")
+            .map((v) => v.trim())
+            .filter((v) => v.length > 0),
+        };
+
+        try {
+          const resp = await fetch("/identify_enrich", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json();
+          lastCandidates = data.candidates || [];
+          renderCandidates(lastCandidates, data.selected_index ?? 0);
+          renderSelected(lastCandidates[data.selected_index ?? 0]);
+          setStatus(t("statusDone"));
+        } catch (err) {
+          setStatus(`${t("statusError")}${err}`);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+
+      async function extractExif() {
+        if (!imageData) {
+          return;
+        }
+        try {
+          const resp = await fetch("/extract_exif", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image_base64: imageData }),
+          });
+          const data = await resp.json();
+          if (
+            data.latitude !== null &&
+            data.latitude !== undefined &&
+            data.longitude !== null &&
+            data.longitude !== undefined
+          ) {
+            document.getElementById("lat").value = data.latitude.toFixed(6);
+            document.getElementById("lon").value = data.longitude.toFixed(6);
+            if (data.heading !== null && data.heading !== undefined) {
+              document.getElementById("heading").value = data.heading.toFixed(1);
+            }
+            setStatus(t("exifFound"));
+          } else {
+            setStatus(t("exifNotFound"));
+          }
+        } catch (err) {
+          setStatus(`${t("statusError")}${err}`);
+        }
+      }
+
+      imageInput.addEventListener("change", () => {
+        const file = imageInput.files[0];
+        if (!file) {
+          imageData = "";
+          preview.src = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          imageData = event.target.result;
+          preview.src = imageData;
+          extractExif();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      applyTranslations();
+      requestLocation();
+    </script>
+  </body>
+</html>
+      locateBtn.addEventListener("click", () => {
+        requestLocation();
+      });
